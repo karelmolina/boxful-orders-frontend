@@ -1,38 +1,77 @@
-Production: https://boxfull-orders-frontend.vercel.app
+# Boxful Orders Frontend
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Aplicación web construida con **Next.js 15** (App Router) y **React** para consumir la API de gestión de órdenes.
 
-## Getting Started
+## Stack
 
-First, run the development server:
+| Tecnología | Uso |
+|------------|-----|
+| Next.js 15 | Framework React (App Router) |
+| React 19 | UI library |
+| TypeScript | Tipado estático |
+| Tailwind CSS | Estilos utilitarios |
+| Geist | Font family (Vercel) |
+
+## Requisitos
+
+- Node.js >= 18
+- pnpm (recomendado)
+
+## Instalación
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# 1. Clonar
+git clone https://github.com/karelmolina/boxful-orders-frontend.git
+cd boxful-orders-frontend
+
+# 2. Dependencias
+pnpm install
+
+# 3. Variables de entorno
+cp .env.example .env.local
+# NEXT_PUBLIC_API_URL=http://localhost:3000
+
+# 4. Iniciar servidor de desarrollo
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrir [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts disponibles
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando | Descripción |
+|---------|-------------|
+| `pnpm dev` | Servidor de desarrollo |
+| `pnpm build` | Build de producción |
+| `pnpm start` | Servidor de producción |
+| `pnpm lint` | Linter ESLint |
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+La aplicación está desplegada en **Vercel**:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+🔗 **https://boxfull-orders-frontend.vercel.app**
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Variables de entorno
 
-## Deploy on Vercel
+| Variable | Descripción | Requerida |
+|----------|-------------|-----------|
+| `NEXT_PUBLIC_API_URL` | URL base del API Boxful Orders | Sí |
+| 'JWT_SECRET' | Clave secreta para JWT | Sí |
+| 'BACKEND_URL' | URL base del backend | NO |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estructura del proyecto
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+├── page.tsx          # Home / Dashboard
+├── layout.tsx        # Root layout
+├── globals.css       # Estilos globales
+└── ...
+```
+
+## Esfuerzos extra
+
+- ✅ Deploy continuo en Vercel
+- ✅ Tipado estricto con TypeScript
+- ✅ Optimización de fuentes con `next/font`
