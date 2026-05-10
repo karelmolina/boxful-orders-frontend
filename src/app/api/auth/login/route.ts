@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const res = await fetch(`${BACKEND_URL}/auth/login`, {
+    const res = await fetch(`${BACKEND_URL}/api/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(parseResult.data),
@@ -41,10 +41,41 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const response = NextResponse.json({ success: true });
-    response.cookies.set(COOKIE_NAME, data.access_token, getCookieDefaults());
+    const token = data.access_token;
+    
+    // Fetch user profile to get name
+    let userName = null;
+    try {
+      const profileRes = await fetch(`${BACKEND_URL}/api/auth/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (profileRes.ok) {
+        const profile = await profileRes.json();
+        userName = profile.name || profile.fullName || profile.firstName || null;
+      }
+    } catch {
+      // Profile fetch failed, continue without name
+    }
 
-    return response;
+    const opts = getCookieDefaults();
+    const cookieValue = `${COOKIE_NAME}=${token}; HttpOnly; SameSite=${opts.sameSite}; Path=${opts.path}; Max-Age=${opts.maxAge}${opts.secure ? '; Secure' : ''}`;
+    
+    return NextResponse.json(
+      { 
+        success: true,
+        user: {
+          email: parseResult.data.email,
+          name: userName,
+        }
+      },
+      {
+        headers: {
+          'Set-Cookie': cookieValue,
+        },
+      }
+    );
   } catch {
     return NextResponse.json(
       { message: "Error interno. Intentá más tarde." },

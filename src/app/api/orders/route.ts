@@ -9,6 +9,12 @@ import {
 } from "@/lib/auth";
 import { BACKEND_URL } from "@/lib/config";
 
+function clearAuthCookie(): { 'Set-Cookie': string } {
+  const secure = process.env.NODE_ENV === "production";
+  const cookieValue = `${COOKIE_NAME}=; HttpOnly; SameSite=lax; Path=/; Max-Age=0${secure ? '; Secure' : ''}`;
+  return { 'Set-Cookie': cookieValue };
+}
+
 export async function POST(request: NextRequest) {
   // Rate limiting
   const ip = request.headers.get("x-forwarded-for") ?? "unknown";
@@ -36,18 +42,10 @@ export async function POST(request: NextRequest) {
 
   const claims = await verifyToken(token);
   if (!claims) {
-    const response = NextResponse.json(
+    return NextResponse.json(
       { message: "Sesión inválida. Iniciá sesión de nuevo." },
-      { status: 401 }
+      { status: 401, headers: clearAuthCookie() }
     );
-    response.cookies.set(COOKIE_NAME, "", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      maxAge: 0,
-      path: "/",
-    });
-    return response;
   }
 
   try {
@@ -64,7 +62,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const res = await fetch(`${BACKEND_URL}/orders`, {
+    const res = await fetch(`${BACKEND_URL}/api/orders`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

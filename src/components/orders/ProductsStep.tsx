@@ -1,6 +1,6 @@
 "use client";
 
-import { Form, InputNumber, Button, Checkbox } from "antd";
+import { Form, Button } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 import type { FormInstance } from "antd";
 import { ProductCard } from "./ProductCard";
@@ -58,57 +58,7 @@ export function ProductsStep({ form }: ProductsStepProps) {
         </Form.List>
       </div>
 
-      {/* COD Section */}
-      <div
-        style={{
-          background: "#F8F9FA",
-          border: "1px solid #E8E8E8",
-          borderRadius: 8,
-          padding: "16px 20px",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            marginBottom: 12,
-          }}
-        >
-          <span style={{ fontSize: 14, fontWeight: 600, color: "#161734" }}>
-            Pago contra entrega (COD)
-          </span>
-        </div>
 
-        <Form.Item
-          name="hasCod"
-          valuePropName="checked"
-          style={{ marginBottom: 12 }}
-        >
-          <Checkbox>Activar pago contra entrega</Checkbox>
-        </Form.Item>
-
-        <Form.Item noStyle shouldUpdate={(prev, curr) => prev.hasCod !== curr.hasCod}>
-          {({ getFieldValue }) =>
-            getFieldValue("hasCod") ? (
-              <Form.Item
-                name="codAmount"
-                label="Monto a cobrar ($)"
-                rules={[{ required: true, message: "Monto requerido" }]}
-                style={{ marginBottom: 0 }}
-              >
-                <InputNumber
-                  placeholder="0.00"
-                  min={0.01}
-                  precision={2}
-                  prefix="$"
-                  style={{ width: 200 }}
-                />
-              </Form.Item>
-            ) : null
-          }
-        </Form.Item>
-      </div>
     </div>
   );
 }

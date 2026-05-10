@@ -95,9 +95,13 @@ export default function RegistryPage() {
       }
 
       message.success("Registro exitoso");
-      login();
+      if (loginData?.user) {
+        await login(loginData.user);
+      } else {
+        await login();
+      }
       setIsModalOpen(false);
-      router.push("/dashboard");
+      window.location.href = "/dashboard";
     } catch {
       message.error("Error de conexión. Intentá de nuevo.");
       setIsModalOpen(false);
@@ -107,17 +111,40 @@ export default function RegistryPage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="flex-1 flex justify-center items-center px-20 py-10 bg-[#F8F9FA]">
-        <div className="w-full max-w-[520px]">
-          <div className="mb-11">
-            <div className="flex items-center gap-2 mb-3">
-              <LeftOutlined className="text-[#4E4C4C] text-sm" />
-              <h1 className="m-0 text-[#16163D] text-[22px] font-bold">
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "40px 80px",
+          background: "#F8F9FA",
+        }}
+      >
+        <div style={{ width: "100%", maxWidth: 520 }}>
+          <div style={{ marginBottom: 44 }}>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
+              <LeftOutlined style={{ color: "#4E4C4C", fontSize: 14 }} />
+              <h1
+                style={{
+                  margin: 0,
+                  color: "#16163D",
+                  fontSize: 22,
+                  fontWeight: 700,
+                }}
+              >
                 Cuéntanos de ti
               </h1>
             </div>
-            <p className="m-0 text-[#4E4C4C] text-base">
+            <p style={{ margin: 0, color: "#4E4C4C", fontSize: 16 }}>
               Completa la información de registro
             </p>
           </div>
@@ -128,7 +155,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Nombre"
                   name="nombre"
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Input placeholder="Digita tu nombre" size="large" />
                 </Form.Item>
@@ -137,7 +164,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Apellido"
                   name="apellido"
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Input placeholder="Digita tu apellido" size="large" />
                 </Form.Item>
@@ -149,7 +176,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Sexo"
                   name="sexo"
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Select
                     placeholder="Seleccionar"
@@ -166,12 +193,12 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Fecha de nacimiento"
                   name="fechaNacimiento"
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <DatePicker
                     placeholder="Seleccionar"
                     size="large"
-                    className="w-full"
+                    style={{ width: "100%" }}
                   />
                 </Form.Item>
               </Col>
@@ -186,7 +213,7 @@ export default function RegistryPage() {
                     { required: true, message: "Ingresá tu correo" },
                     { type: "email", message: "Correo inválido" },
                   ]}
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Input placeholder="Digitar correo" size="large" />
                 </Form.Item>
@@ -198,11 +225,11 @@ export default function RegistryPage() {
                       label="Código"
                       name="countryCode"
                       initialValue="+503"
-                      className="mb-6"
+                      style={{ marginBottom: 24 }}
                     >
                       <Select
                         size="large"
-                        className="w-full"
+                        style={{ width: '100%' }}
                         options={[
                           { value: "+503", label: "+503" },
                           { value: "+505", label: "+505" },
@@ -223,7 +250,7 @@ export default function RegistryPage() {
                         { pattern: /^\d+$/, message: "Solo números" },
                         { min: 7, message: "Mínimo 7 dígitos" },
                       ]}
-                      className="mb-6"
+                      style={{ marginBottom: 24 }}
                     >
                       <Input placeholder="7777 7777" size="large" />
                     </Form.Item>
@@ -241,7 +268,7 @@ export default function RegistryPage() {
                     { required: true, message: "Ingresá tu contraseña" },
                     { min: 8, message: "La contraseña debe tener al menos 8 caracteres" },
                   ]}
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Input.Password
                     placeholder="Digitar contraseña"
@@ -264,7 +291,7 @@ export default function RegistryPage() {
                       },
                     }),
                   ]}
-                  className="mb-6"
+                  style={{ marginBottom: 24 }}
                 >
                   <Input.Password
                     placeholder="Digitar contraseña"
@@ -279,14 +306,28 @@ export default function RegistryPage() {
               size="large"
               onClick={showModal}
               loading={loading}
-              className="w-full h-[47px] text-base font-semibold mt-2"
+              style={{
+                width: "100%",
+                height: 47,
+                fontSize: 16,
+                fontWeight: 600,
+                marginTop: 7,
+              }}
             >
               Siguiente
             </Button>
           </Form>
 
           <p
-            className="m-0 mt-6 text-[#4E4C4C] text-base font-bold text-center cursor-pointer"
+            style={{
+              margin: 0,
+              marginTop: 24,
+              color: "#4E4C4C",
+              fontSize: 16,
+              fontWeight: 700,
+              textAlign: "center",
+              cursor: "pointer",
+            }}
             onClick={() => router.push("/login")}
           >
             ¿Ya tenés una cuenta? Iniciá sesión
@@ -294,7 +335,12 @@ export default function RegistryPage() {
         </div>
       </div>
 
-      <div className="flex-1 bg-[#EDEDED]" />
+      <div
+        style={{
+          flex: 1,
+          background: "#EDEDED",
+        }}
+      />
 
       <Modal
         title="Confirmar número de teléfono"
@@ -318,11 +364,18 @@ export default function RegistryPage() {
           </Button>,
         ]}
       >
-        <div className="text-center py-6">
+        <div style={{ textAlign: "center", padding: "24px 0" }}>
           <ExclamationCircleFilled
-            className="text-5xl text-[#FFB745] mb-4"
+            style={{ fontSize: 48, color: "#FFB745", marginBottom: 16 }}
           />
-          <p className="m-0 text-sm font-bold text-[#4E4C4C]">
+          <p
+            style={{
+              margin: 0,
+              fontSize: 14,
+              fontWeight: 700,
+              color: "#4E4C4C",
+            }}
+          >
             {phoneNumber
               ? `Está seguro de que desea continuar con el número ${countryCode} ${phoneNumber}?`
               : "Está seguro de que desea continuar?"}

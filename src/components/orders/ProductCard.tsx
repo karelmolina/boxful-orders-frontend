@@ -1,6 +1,6 @@
 "use client";
 
-import { Form, InputNumber, Input, Button } from "antd";
+import { Form, InputNumber, Input, Button, Space } from "antd";
 import { DeleteOutlined } from "@ant-design/icons";
 import type { ProductItem } from "@/types/orders";
 
@@ -49,13 +49,19 @@ export function ProductCard({ record, index, onRemove }: ProductCardProps) {
         rules={[{ required: true, message: "Largo requerido" }]}
         style={{ marginBottom: 10 }}
       >
-        <InputNumber
-          placeholder="Largo (cm)"
-          min={0.01}
-          max={300}
-          style={{ width: "100%" }}
-          addonAfter="cm"
-        />
+        <Space.Compact style={{ width: "100%" }}>
+          <InputNumber
+            placeholder="Largo (cm)"
+            min={0.01}
+            max={300}
+            style={{ width: "100%" }}
+          />
+          <Input
+            style={{ width: 50, textAlign: "center" }}
+            disabled
+            defaultValue="cm"
+          />
+        </Space.Compact>
       </Form.Item>
 
       <div

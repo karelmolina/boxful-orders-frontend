@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Form, Button, Steps, App } from "antd";
+import { Form, Button, App } from "antd";
 import { ArrowLeftOutlined, ArrowRightOutlined, SendOutlined } from "@ant-design/icons";
 import { ShippingStep } from "./ShippingStep";
 import { ProductsStep } from "./ProductsStep";
 import { createOrderAction } from "@/app/orders/create/actions";
 import type { OrderFormData } from "@/types/orders";
-
-const STEP_LABELS = ["Datos de envío", "Detalle de productos"];
 
 export function OrderWizard() {
   const [currentStep, setCurrentStep] = useState<0 | 1>(0);
@@ -43,13 +41,11 @@ export function OrderWizard() {
     try {
       const values = form.getFieldsValue(true);
 
-      // Validate at least one product
       if (!values.products || values.products.length === 0) {
         message.error("Agrega al menos un producto.");
         return;
       }
 
-      // Validate all product fields
       const allProductsValid = values.products.every(
         (p: { length?: number; height?: number; width?: number; weight?: number; content?: string }) =>
           p?.length && p?.height && p?.width && p?.weight && p?.content
@@ -90,12 +86,24 @@ export function OrderWizard() {
           margin: "0 auto",
         }}
       >
-        {/* Steps indicator */}
-        <Steps
-          current={currentStep}
-          items={STEP_LABELS.map((label) => ({ title: label }))}
-          style={{ marginBottom: 32 }}
-        />
+        {/* Title */}
+        <div style={{ marginBottom: 32 }}>
+          <h1
+            style={{
+              fontSize: 28,
+              fontWeight: 700,
+              color: "#161734",
+              margin: "0 0 8px 0",
+            }}
+          >
+            Crea una orden
+          </h1>
+          <p style={{ fontSize: 14, color: "#6B7280", margin: 0, lineHeight: 1.5 }}>
+            Dale una ventaja competitiva a tu negocio con entregas{" "}
+            <strong style={{ color: "#2E49CE" }}>el mismo día</strong> (Área Metropolitana) y{" "}
+            <strong style={{ color: "#2E49CE" }}>el día siguiente</strong> a nivel nacional
+          </p>
+        </div>
 
         {/* Form card */}
         <div
@@ -125,15 +133,13 @@ export function OrderWizard() {
             <div
               style={{
                 display: "flex",
-                justifyContent: "space-between",
+                justifyContent: currentStep === 0 ? "flex-end" : "space-between",
                 marginTop: 32,
                 paddingTop: 24,
                 borderTop: "1px solid #EDEDED",
               }}
             >
-              {currentStep === 0 ? (
-                <div />
-              ) : (
+              {currentStep === 1 && (
                 <Button
                   icon={<ArrowLeftOutlined />}
                   onClick={handleBack}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { Layout, Menu, Button, Table, Input, Typography } from "antd";
 import {
   PlusOutlined,
@@ -32,7 +33,7 @@ const columns: ColumnsType<OrderRecord> = [
     dataIndex: "orderNo",
     key: "orderNo",
     render: (text) => (
-      <Text strong className="text-[#4E4C4C] text-xs">
+      <Text strong style={{ color: "#4E4C4C", fontSize: 12 }}>
         {text}
       </Text>
     ),
@@ -42,7 +43,7 @@ const columns: ColumnsType<OrderRecord> = [
     dataIndex: "nombre",
     key: "nombre",
     render: (text) => (
-      <Text className="text-[#4E4C4C] text-xs">{text}</Text>
+      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
     ),
   },
   {
@@ -50,7 +51,7 @@ const columns: ColumnsType<OrderRecord> = [
     dataIndex: "apellidos",
     key: "apellidos",
     render: (text) => (
-      <Text className="text-[#4E4C4C] text-xs">{text}</Text>
+      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
     ),
   },
   {
@@ -58,7 +59,7 @@ const columns: ColumnsType<OrderRecord> = [
     dataIndex: "departamento",
     key: "departamento",
     render: (text) => (
-      <Text className="text-[#4E4C4C] text-xs">{text}</Text>
+      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
     ),
   },
   {
@@ -66,7 +67,7 @@ const columns: ColumnsType<OrderRecord> = [
     dataIndex: "municipio",
     key: "municipio",
     render: (text) => (
-      <Text className="text-[#4E4C4C] text-xs">{text}</Text>
+      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
     ),
   },
   {
@@ -75,7 +76,19 @@ const columns: ColumnsType<OrderRecord> = [
     key: "paquetes",
     align: "center",
     render: (count) => (
-      <span className="inline-flex items-center justify-center px-2 py-1 rounded bg-[#EFFDF4] text-[#73BD28] text-xs font-medium">
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: "4px 8px",
+          borderRadius: 4,
+          background: "#EFFDF4",
+          color: "#73BD28",
+          fontSize: 12,
+          fontWeight: 500,
+        }}
+      >
         {count}
       </span>
     ),
@@ -126,20 +139,37 @@ export default function DashboardPage() {
   };
 
   return (
-    <Layout className="min-h-screen">
+    <Layout style={{ minHeight: "100vh" }}>
       {/* Sidebar */}
       <Sider
         width={340}
-        className="bg-[#F8F9FA] border-r border-[#EDEDED]"
+        style={{
+          background: "#F8F9FA",
+          borderRight: "1px solid #EDEDED",
+        }}
       >
-        <div className="px-8 py-10">
+        <div style={{ padding: "40px 32px" }}>
           {/* Logo area */}
-          <div className="mb-8 h-10" />
+          <div style={{ marginBottom: 32 }}>
+            <Image
+              src="/boxful.png"
+              alt="BoxFul"
+              width={140}
+              height={40}
+              style={{ objectFit: "contain" }}
+              priority
+            />
+          </div>
 
           {/* Menu title */}
           <Text
             strong
-            className="block mb-4 text-[#161734] text-sm"
+            style={{
+              display: "block",
+              marginBottom: 16,
+              color: "#161734",
+              fontSize: 14,
+            }}
           >
             MENÚ
           </Text>
@@ -150,21 +180,40 @@ export default function DashboardPage() {
             selectedKeys={[selectedMenu]}
             onClick={({ key }) => setSelectedMenu(key)}
             items={menuItems}
-            className="bg-transparent border-none"
+            style={{
+              background: "transparent",
+              border: "none",
+            }}
             theme="light"
           />
         </div>
       </Sider>
 
       {/* Main content */}
-      <Layout className="bg-[#F8F9FA]">
+      <Layout style={{ background: "#F8F9FA" }}>
         {/* Header */}
-        <Header className="bg-white/70 border-b border-[#F2EEE6] px-6 flex items-center justify-between h-[100px]">
-          <Text className="text-[22px] font-bold text-[#050817]">
+        <Header
+          style={{
+            background: "rgba(255,255,255,0.70)",
+            borderBottom: "1px solid #F2EEE6",
+            padding: "0 24px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            height: 100,
+          }}
+        >
+          <Text
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              color: "#050817",
+            }}
+          >
             Mis envíos
           </Text>
-          <div className="flex items-center gap-4">
-            <Text className="text-[22px] text-[#161734]">
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <Text style={{ fontSize: 22, color: "#161734" }}>
               {isLoading ? "Cargando..." : (user?.name || user?.email || "Invitado")}
             </Text>
             <Button onClick={handleLogout}>
@@ -174,26 +223,46 @@ export default function DashboardPage() {
         </Header>
 
         {/* Content */}
-        <Content className="px-8 py-6">
+        <Content style={{ padding: "24px 32px" }}>
           {/* Filters */}
-          <div className="mb-6 flex gap-3">
+          <div style={{ marginBottom: 24, display: "flex", gap: 12 }}>
             <Input
               placeholder="Enero - Julio"
-              prefix={<CalendarOutlined className="text-[#050817]" />}
-              className="w-[181px] h-10 rounded-lg border-[#EDEDED] bg-white shadow-sm"
+              prefix={<CalendarOutlined style={{ color: "#050817" }} />}
+              style={{
+                width: 181,
+                height: 40,
+                borderRadius: 8,
+                borderColor: "#EDEDED",
+                background: "#FFF",
+                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+              }}
             />
             <Button
               type="primary"
               icon={<SearchOutlined />}
               size="large"
-              className="bg-[#2E49CE] rounded-lg shadow-sm h-10"
+              style={{
+                background: "#2E49CE",
+                borderRadius: 8,
+                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+                height: 40,
+              }}
             >
               Buscar
             </Button>
             <Button
               icon={<DownloadOutlined />}
               size="large"
-              className="rounded-lg border-[#EDEDED] bg-white shadow-sm h-10 text-[#4E4C4C] font-semibold"
+              style={{
+                borderRadius: 8,
+                borderColor: "#EDEDED",
+                background: "#FFF",
+                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+                height: 40,
+                color: "#4E4C4C",
+                fontWeight: 600,
+              }}
             >
               Descargar órdenes
             </Button>
@@ -207,7 +276,11 @@ export default function DashboardPage() {
             rowSelection={{
               type: "checkbox",
             }}
-            className="bg-white rounded-xl shadow-sm"
+            style={{
+              background: "#FFF",
+              borderRadius: 12,
+              boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+            }}
           />
         </Content>
       </Layout>

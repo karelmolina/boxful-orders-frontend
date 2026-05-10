@@ -22,6 +22,7 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email: values.correo,
@@ -37,8 +38,13 @@ export default function LoginPage() {
       }
 
       message.success("Inicio de sesión exitoso");
-      login();
-      router.push("/dashboard");
+      if (data?.user) {
+        await login(data.user);
+      } else {
+        await login();
+      }
+      // Force full reload to ensure cookie is available for next requests
+      window.location.href = "/dashboard";
     } catch {
       message.error("Error de conexión. Intentá de nuevo.");
     } finally {
@@ -47,14 +53,31 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="flex-1 flex justify-center items-center px-20 py-10 bg-[#F8F9FA]">
-        <div className="w-full max-w-[520px]">
-          <div className="mb-11">
-            <h1 className="m-0 text-[#16163D] text-[22px] font-bold mb-3">
+    <div style={{ display: "flex", minHeight: "100vh" }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          padding: "40px 80px",
+          background: "#F8F9FA",
+        }}
+      >
+        <div style={{ width: "100%", maxWidth: 520 }}>
+          <div style={{ marginBottom: 44 }}>
+            <h1
+              style={{
+                margin: 0,
+                color: "#16163D",
+                fontSize: 22,
+                fontWeight: 700,
+                marginBottom: 12,
+              }}
+            >
               Bienvenido
             </h1>
-            <p className="m-0 text-[#4E4C4C] text-base">
+            <p style={{ margin: 0, color: "#4E4C4C", fontSize: 16 }}>
               Por favor ingresa tus credenciales
             </p>
           </div>
@@ -64,7 +87,7 @@ export default function LoginPage() {
             layout="vertical"
             autoComplete="off"
             onFinish={handleSubmit}
-            className="mb-8"
+            style={{ marginBottom: 31 }}
           >
             <Form.Item
               label="Correo electrónico"
@@ -73,7 +96,7 @@ export default function LoginPage() {
                 { required: true, message: "Ingresá tu correo" },
                 { type: "email", message: "Correo inválido" },
               ]}
-              className="mb-6"
+              style={{ marginBottom: 24 }}
             >
               <Input placeholder="Digita tu correo" size="large" />
             </Form.Item>
@@ -85,7 +108,7 @@ export default function LoginPage() {
                 { required: true, message: "Ingresá tu contraseña" },
                 { min: 8, message: "La contraseña debe tener al menos 8 caracteres" },
               ]}
-              className="mb-6"
+              style={{ marginBottom: 24 }}
             >
               <Input.Password placeholder="Digita tu contraseña" size="large" />
             </Form.Item>
@@ -95,14 +118,26 @@ export default function LoginPage() {
               size="large"
               htmlType="submit"
               loading={loading}
-              className="w-full h-[47px] text-base font-semibold"
+              style={{
+                width: "100%",
+                height: 47,
+                fontSize: 16,
+                fontWeight: 600,
+              }}
             >
               Iniciar sesión
             </Button>
           </Form>
 
           <p
-            className="m-0 text-[#4E4C4C] text-base font-bold text-center cursor-pointer"
+            style={{
+              margin: 0,
+              color: "#4E4C4C",
+              fontSize: 16,
+              fontWeight: 700,
+              textAlign: "center",
+              cursor: "pointer",
+            }}
             onClick={() => router.push("/registry")}
           >
             ¿Necesitas una cuenta? Regístrate aquí
@@ -110,7 +145,12 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <div className="flex-1 bg-[#EDEDED]" />
+      <div
+        style={{
+          flex: 1,
+          background: "#EDEDED",
+        }}
+      />
     </div>
   );
 }

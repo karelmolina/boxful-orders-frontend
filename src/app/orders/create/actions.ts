@@ -54,7 +54,7 @@ export async function createOrderAction(
   }
 
   try {
-    const res = await fetch(`${BACKEND_URL}/orders`, {
+    const res = await fetch(`${BACKEND_URL}/api/orders`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

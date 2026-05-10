@@ -22,9 +22,9 @@ interface AuthState {
 }
 
 interface AuthContextValue extends AuthState {
-  login: () => void;
+  login: (user?: User) => Promise<void>;
   logout: () => void;
-  refresh: () => void;
+  refresh: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -36,8 +36,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     isLoading: true,
   });
 
-  const refresh = useCallback(() => {
-    fetch("/api/auth/me", {
+  const refresh = useCallback((): Promise<void> => {
+    return fetch("/api/auth/me", {
       credentials: "include",
     })
       .then((res) => {
@@ -73,8 +73,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh();
   }, [refresh]);
 
-  const login = useCallback(() => {
-    refresh();
+  const login = useCallback((user?: User): Promise<void> => {
+    if (user) {
+      setState({
+        isAuthenticated: true,
+        user,
+        isLoading: false,
+      });
+      return Promise.resolve();
+    }
+    return refresh();
   }, [refresh]);
 
   const logout = useCallback(() => {
