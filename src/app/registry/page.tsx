@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Form,
   Input,
@@ -32,24 +32,37 @@ interface RegistryFormValues {
 export default function RegistryPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [phonePreview, setPhonePreview] = useState({ countryCode: "+503", whatsapp: "" });
   const [form] = Form.useForm<RegistryFormValues>();
   const router = useRouter();
   const { message } = App.useApp();
   const { login } = useAuth();
 
+  // Sync form values for modal preview
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setPhonePreview({
+        countryCode: form.getFieldValue("countryCode") || "+503",
+        whatsapp: form.getFieldValue("whatsapp") || "",
+      });
+    }, 100);
+    return () => clearInterval(interval);
+  }, [form]);
+
   const showModal = () => {
     form
       .validateFields()
       .then(() => {
+        setPhonePreview({
+          countryCode: form.getFieldValue("countryCode") || "+503",
+          whatsapp: form.getFieldValue("whatsapp") || "",
+        });
         setIsModalOpen(true);
       })
       .catch(() => {
         message.error("Revisá los campos antes de continuar.");
       });
   };
-
-  const countryCode = form.getFieldValue("countryCode") || "+503";
-  const phoneNumber = form.getFieldValue("whatsapp") || "";
 
   const handleCancel = () => {
     setIsModalOpen(false);
@@ -59,14 +72,29 @@ export default function RegistryPage() {
     setLoading(true);
     try {
       const values = form.getFieldsValue();
+      const genderMap: Record<string, string> = {
+        masculino: "male",
+        femenino: "female",
+        otro: "other",
+      };
+      const payload = {
+        firstName: values.nombre,
+        lastName: values.apellido,
+        gender: genderMap[values.sexo] || values.sexo,
+        dateOfBirth: values.fechaNacimiento
+          ? (values.fechaNacimiento as Dayjs).toISOString()
+          : undefined,
+        email: values.correo,
+        countryCode: values.countryCode,
+        phoneNumber: values.whatsapp,
+        password: values.contrasena,
+        confirmPassword: values.repetirContrasena,
+      };
 
       const registerRes = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: values.correo,
-          password: values.contrasena,
-        }),
+        body: JSON.stringify(payload),
       });
 
       const registerData = await registerRes.json().catch(() => null);
@@ -376,8 +404,8 @@ export default function RegistryPage() {
               color: "#4E4C4C",
             }}
           >
-            {phoneNumber
-              ? `Está seguro de que desea continuar con el número ${countryCode} ${phoneNumber}?`
+            {phonePreview.whatsapp
+              ? `Está seguro de que desea continuar con el número ${phonePreview.countryCode} ${phonePreview.whatsapp}?`
               : "Está seguro de que desea continuar?"}
           </p>
         </div>

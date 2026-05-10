@@ -17,11 +17,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
+
     const parseResult = registerSchema.safeParse(body);
 
     if (!parseResult.success) {
       return NextResponse.json(
-        { message: "Datos inválidos. Revisá los campos." },
+        { message: "Datos inválidos. Revisá los campos.", errors: parseResult.error.flatten() },
         { status: 400 }
       );
     }
