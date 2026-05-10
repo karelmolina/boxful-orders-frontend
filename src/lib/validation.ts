@@ -19,19 +19,19 @@ export const productItemSchema = z.object({
 });
 
 export const orderSchema = z.object({
-  pickupAddress: z.string().min(1, "La dirección de recolección es requerida"),
-  scheduledDate: z.string().datetime("Fecha inválida"),
-  firstName: z.string().min(1, "El nombre es requerido"),
-  lastName: z.string().min(1, "El apellido es requerido"),
-  email: z.string().email("Correo inválido"),
-  phone: z.string().min(1, "El teléfono es requerido"),
-  deliveryAddress: z.string().min(1, "La dirección de entrega es requerida"),
-  department: z.string().min(1, "El departamento es requerido"),
-  municipality: z.string().min(1, "El municipio es requerido"),
-  referencePoint: z.string().optional(),
-  instructions: z.string().optional(),
+  recipient: z.object({
+    name: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+    phone: z.string().min(8, "El teléfono debe tener al menos 8 caracteres"),
+    address: z.string().min(5, "La dirección debe tener al menos 5 caracteres"),
+    city: z.string().min(1, "La ciudad es requerida"),
+    state: z.string().min(1, "El estado es requerido"),
+    zipCode: z.string().min(1, "El código postal es requerido"),
+  }),
   products: z.array(productItemSchema).min(1, "Debe incluir al menos un producto"),
-  cod: z.object({ amount: z.number().positive() }).optional(),
+  isCOD: z.boolean(),
+  deliveryDate: z.string().datetime("Fecha inválida"),
+  shippingType: z.enum(["STANDARD", "EXPRESS"]),
+  expectedAmount: z.number().positive().optional(),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

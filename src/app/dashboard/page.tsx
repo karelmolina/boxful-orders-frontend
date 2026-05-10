@@ -1,23 +1,20 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { Layout, Menu, Button, Table, Input, Typography } from "antd";
+import { useState, useEffect } from "react";
+import { Button, Table, Input, Typography, Spin } from "antd";
 import {
-  PlusOutlined,
   SearchOutlined,
-  HistoryOutlined,
   DownloadOutlined,
   CalendarOutlined,
 } from "@ant-design/icons";
 import type { ColumnsType } from "antd/es/table";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/auth";
+import { AppLayout } from "@/components/layout/AppLayout";
+import type { OrderListItem } from "@/types/orders";
 
-const { Sider, Content, Header } = Layout;
 const { Text } = Typography;
 
-interface OrderRecord {
+interface TableRow {
   key: string;
   orderNo: string;
   nombre: string;
@@ -25,265 +22,263 @@ interface OrderRecord {
   departamento: string;
   municipio: string;
   paquetes: number;
+  estado: string;
 }
 
-const columns: ColumnsType<OrderRecord> = [
-  {
-    title: "No. de orden",
-    dataIndex: "orderNo",
-    key: "orderNo",
-    render: (text) => (
-      <Text strong style={{ color: "#4E4C4C", fontSize: 12 }}>
-        {text}
-      </Text>
-    ),
-  },
-  {
-    title: "Nombre",
-    dataIndex: "nombre",
-    key: "nombre",
-    render: (text) => (
-      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
-    ),
-  },
-  {
-    title: "Apellidos",
-    dataIndex: "apellidos",
-    key: "apellidos",
-    render: (text) => (
-      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
-    ),
-  },
-  {
-    title: "Departamento",
-    dataIndex: "departamento",
-    key: "departamento",
-    render: (text) => (
-      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
-    ),
-  },
-  {
-    title: "Municipio",
-    dataIndex: "municipio",
-    key: "municipio",
-    render: (text) => (
-      <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
-    ),
-  },
-  {
-    title: "Paquetes en orden",
-    dataIndex: "paquetes",
-    key: "paquetes",
-    align: "center",
-    render: (count) => (
-      <span
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "4px 8px",
-          borderRadius: 4,
-          background: "#EFFDF4",
-          color: "#73BD28",
-          fontSize: 12,
-          fontWeight: 500,
-        }}
-      >
-        {count}
-      </span>
-    ),
-  },
-];
+const statusLabel: Record<string, string> = {
+  PENDING: "Pendiente",
+  IN_TRANSIT: "En tránsito",
+  DELIVERED: "Entregado",
+  CANCELLED: "Cancelado",
+};
 
-const sampleData: OrderRecord[] = [
-  {
-    key: "1",
-    orderNo: "3446788",
-    nombre: "Julio",
-    apellidos: "Almendarez",
-    departamento: "San Salvador",
-    municipio: "San Salvador",
-    paquetes: 4,
-  },
-];
+const statusColor: Record<string, { bg: string; text: string }> = {
+  PENDING: { bg: "#FFF8E1", text: "#F9A825" },
+  IN_TRANSIT: { bg: "#E3F2FD", text: "#1976D2" },
+  DELIVERED: { bg: "#EFFDF4", text: "#73BD28" },
+  CANCELLED: { bg: "#FFF0F0", text: "#D32F2F" },
+};
 
-export default function DashboardPage() {
-  const [selectedMenu, setSelectedMenu] = useState("history");
-  const router = useRouter();
-  const { user, logout, isLoading } = useAuth();
-
-  const menuItems = [
-    {
-      key: "create",
-      icon: <PlusOutlined />,
-      label: "Crear orden",
-    },
-    {
-      key: "history",
-      icon: <HistoryOutlined />,
-      label: "Historial",
-    },
-  ];
-
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch {
-      // Silently proceed with logout even if request fails
-    }
-    logout();
-    router.push("/login");
-  };
-
+function formatStatus(status: string) {
+  const label = statusLabel[status] || status;
+  const colors = statusColor[status] || { bg: "#F5F5F5", text: "#616161" };
   return (
-    <Layout style={{ minHeight: "100vh" }}>
-      {/* Sidebar */}
-      <Sider
-        width={340}
-        style={{
-          background: "#F8F9FA",
-          borderRight: "1px solid #EDEDED",
-        }}
-      >
-        <div style={{ padding: "40px 32px" }}>
-          {/* Logo area */}
-          <div style={{ marginBottom: 32 }}>
-            <Image
-              src="/boxful.png"
-              alt="BoxFul"
-              width={140}
-              height={40}
-              style={{ objectFit: "contain" }}
-              priority
-            />
-          </div>
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "4px 10px",
+        borderRadius: 4,
+        background: colors.bg,
+        color: colors.text,
+        fontSize: 12,
+        fontWeight: 500,
+      }}
+    >
+      {label}
+    </span>
+  );
+}
 
-          {/* Menu title */}
-          <Text
-            strong
-            style={{
-              display: "block",
-              marginBottom: 16,
-              color: "#161734",
-              fontSize: 14,
-            }}
-          >
-            MENÚ
-          </Text>
-
-          {/* Menu */}
-          <Menu
-            mode="vertical"
-            selectedKeys={[selectedMenu]}
-            onClick={({ key }) => setSelectedMenu(key)}
-            items={menuItems}
-            style={{
-              background: "transparent",
-              border: "none",
-            }}
-            theme="light"
-          />
-        </div>
-      </Sider>
-
-      {/* Main content */}
-      <Layout style={{ background: "#F8F9FA" }}>
-        {/* Header */}
-        <Header
-          style={{
-            background: "rgba(255,255,255,0.70)",
-            borderBottom: "1px solid #F2EEE6",
-            padding: "0 24px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            height: 100,
+function getColumns(router: ReturnType<typeof useRouter>): ColumnsType<TableRow> {
+  return [
+    {
+      title: "No. de orden",
+      dataIndex: "orderNo",
+      key: "orderNo",
+      render: (text, record) => (
+        <Text
+          strong
+          style={{ color: "#4E4C4C", fontSize: 12, cursor: "pointer" }}
+          onClick={() => {
+            router.push(`/orders/${record.key}`);
           }}
         >
-          <Text
-            style={{
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#050817",
-            }}
-          >
-            Mis envíos
+          {text}
+        </Text>
+      ),
+    },
+    {
+      title: "Nombre",
+      dataIndex: "nombre",
+      key: "nombre",
+      render: (text) => (
+        <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
+      ),
+    },
+    {
+      title: "Apellidos",
+      dataIndex: "apellidos",
+      key: "apellidos",
+      render: (text) => (
+        <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
+      ),
+    },
+    {
+      title: "Departamento",
+      dataIndex: "departamento",
+      key: "departamento",
+      render: (text) => (
+        <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
+      ),
+    },
+    {
+      title: "Municipio",
+      dataIndex: "municipio",
+      key: "municipio",
+      render: (text) => (
+        <Text style={{ color: "#4E4C4C", fontSize: 12 }}>{text}</Text>
+      ),
+    },
+    {
+      title: "Paquetes en orden",
+      dataIndex: "paquetes",
+      key: "paquetes",
+      align: "center",
+      render: (count) => (
+        <span
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "4px 8px",
+            borderRadius: 4,
+            background: "#EFFDF4",
+            color: "#73BD28",
+            fontSize: 12,
+            fontWeight: 500,
+          }}
+        >
+          {count}
+        </span>
+      ),
+    },
+    {
+      title: "Estado",
+      dataIndex: "estado",
+      key: "estado",
+      render: (status) => formatStatus(status),
+    },
+  ];
+}
+
+function mapOrdersToRows(orders: OrderListItem[]): TableRow[] {
+  return orders.map((order) => {
+    const nameParts = order.recipient.name.split(" ");
+    const nombre = nameParts[0] || "";
+    const apellidos = nameParts.slice(1).join(" ") || "";
+    return {
+      key: order.id,
+      orderNo: order.id.slice(-8).toUpperCase(),
+      nombre,
+      apellidos,
+      departamento: order.recipient.state,
+      municipio: order.recipient.city,
+      paquetes: order.products.length,
+      estado: order.status,
+    };
+  });
+}
+
+export default function DashboardPage() {
+  const [orders, setOrders] = useState<OrderListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    let cancelled = false;
+
+    fetch("/api/orders", { credentials: "include" })
+      .then((res) => {
+        if (res.status === 401) {
+          router.push("/login");
+          return null;
+        }
+        if (!res.ok) {
+          throw new Error("Error al cargar las órdenes.");
+        }
+        return res.json();
+      })
+      .then((data) => {
+        if (cancelled) return;
+        if (data) {
+          const list = Array.isArray(data) ? data : data.orders || [];
+          setOrders(list);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(err instanceof Error ? err.message : "Error desconocido.");
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  const tableData = mapOrdersToRows(orders);
+
+  return (
+    <AppLayout title="Mis envíos">
+      {/* Filters */}
+      <div style={{ marginBottom: 24, display: "flex", gap: 12 }}>
+        <Input
+          placeholder="Enero - Julio"
+          prefix={<CalendarOutlined style={{ color: "#050817" }} />}
+          style={{
+            width: 181,
+            height: 40,
+            borderRadius: 8,
+            borderColor: "#EDEDED",
+            background: "#FFF",
+            boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+          }}
+        />
+        <Button
+          type="primary"
+          icon={<SearchOutlined />}
+          size="large"
+          style={{
+            background: "#2E49CE",
+            borderRadius: 8,
+            boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+            height: 40,
+          }}
+        >
+          Buscar
+        </Button>
+        <Button
+          icon={<DownloadOutlined />}
+          size="large"
+          style={{
+            borderRadius: 8,
+            borderColor: "#EDEDED",
+            background: "#FFF",
+            boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+            height: 40,
+            color: "#4E4C4C",
+            fontWeight: 600,
+          }}
+        >
+          Descargar órdenes
+        </Button>
+      </div>
+
+      {/* Table */}
+      {loading ? (
+        <div style={{ textAlign: "center", padding: 48 }}>
+          <Spin size="large" />
+        </div>
+      ) : error ? (
+        <div style={{ textAlign: "center", padding: 48 }}>
+          <Text style={{ color: "#D32F2F", fontSize: 14 }}>{error}</Text>
+        </div>
+      ) : tableData.length === 0 ? (
+        <div style={{ textAlign: "center", padding: 48, background: "#FFF", borderRadius: 12 }}>
+          <Text style={{ color: "#6B7280", fontSize: 14 }}>
+            No tenés órdenes aún. Creá tu primera orden haciendo clic en &quot;Crear orden&quot;.
           </Text>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <Text style={{ fontSize: 22, color: "#161734" }}>
-              {isLoading ? "Cargando..." : (user?.name || user?.email || "Invitado")}
-            </Text>
-            <Button onClick={handleLogout}>
-              Cerrar sesión
-            </Button>
-          </div>
-        </Header>
-
-        {/* Content */}
-        <Content style={{ padding: "24px 32px" }}>
-          {/* Filters */}
-          <div style={{ marginBottom: 24, display: "flex", gap: 12 }}>
-            <Input
-              placeholder="Enero - Julio"
-              prefix={<CalendarOutlined style={{ color: "#050817" }} />}
-              style={{
-                width: 181,
-                height: 40,
-                borderRadius: 8,
-                borderColor: "#EDEDED",
-                background: "#FFF",
-                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
-              }}
-            />
-            <Button
-              type="primary"
-              icon={<SearchOutlined />}
-              size="large"
-              style={{
-                background: "#2E49CE",
-                borderRadius: 8,
-                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
-                height: 40,
-              }}
-            >
-              Buscar
-            </Button>
-            <Button
-              icon={<DownloadOutlined />}
-              size="large"
-              style={{
-                borderRadius: 8,
-                borderColor: "#EDEDED",
-                background: "#FFF",
-                boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
-                height: 40,
-                color: "#4E4C4C",
-                fontWeight: 600,
-              }}
-            >
-              Descargar órdenes
-            </Button>
-          </div>
-
-          {/* Table */}
-          <Table
-            columns={columns}
-            dataSource={sampleData}
-            pagination={false}
-            rowSelection={{
-              type: "checkbox",
-            }}
-            style={{
-              background: "#FFF",
-              borderRadius: 12,
-              boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
-            }}
-          />
-        </Content>
-      </Layout>
-    </Layout>
+        </div>
+      ) : (
+        <Table
+          columns={getColumns(router)}
+          dataSource={tableData}
+          pagination={false}
+          rowSelection={{
+            type: "checkbox",
+          }}
+          style={{
+            background: "#FFF",
+            borderRadius: 12,
+            boxShadow: "0 1px 2px 0 rgba(0,0,0,0.05)",
+          }}
+        />
+      )}
+    </AppLayout>
   );
 }

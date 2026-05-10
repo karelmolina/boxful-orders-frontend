@@ -4,31 +4,38 @@ import { cookies } from "next/headers";
 import { orderSchema } from "@/lib/validation";
 import { verifyToken, COOKIE_NAME } from "@/lib/auth";
 import { BACKEND_URL } from "@/lib/config";
-import type { OrderFormData } from "@/types/orders";
+import type { CreateOrderInput } from "@/types/orders";
 
-function toPayload(data: OrderFormData) {
+function toPayload(data: CreateOrderInput) {
+  const expectedAmountNum =
+    data.hasCod && data.expectedAmount != null
+      ? Number(data.expectedAmount)
+      : undefined;
+
   return {
     pickupAddress: data.pickupAddress,
-    scheduledDate: data.scheduledDate.toISOString(),
-    firstName: data.firstName,
-    lastName: data.lastName,
-    email: data.email,
-    phone: data.phone,
-    deliveryAddress: data.deliveryAddress,
-    department: data.department,
-    municipality: data.municipality,
-    referencePoint: data.referencePoint,
-    instructions: data.instructions,
+    recipient: {
+      name: `${data.firstName} ${data.lastName}`.trim(),
+      phone: `${data.countryCode}${data.phone}`,
+      email: data.email,
+      address: data.deliveryAddress,
+      city: data.municipality,
+      state: data.department,
+      zipCode: data.zipCode,
+    },
     products: data.products,
-    cod:
-      data.hasCod && data.codAmount != null
-        ? { amount: data.codAmount }
+    isCOD: data.hasCod,
+    deliveryDate: data.scheduledDate,
+    shippingType: "STANDARD",
+    expectedAmount:
+      expectedAmountNum && !Number.isNaN(expectedAmountNum)
+        ? expectedAmountNum
         : undefined,
   };
 }
 
 export async function createOrderAction(
-  data: OrderFormData
+  data: CreateOrderInput
 ): Promise<{ success: true } | { success: false; message: string }> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;

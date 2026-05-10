@@ -1,6 +1,6 @@
 "use client";
 
-import { Form, Input, DatePicker, Row, Col, Select, Switch } from "antd";
+import { Form, Input, DatePicker, Row, Col, Select, Switch, Space } from "antd";
 import { MailOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 
@@ -133,14 +133,23 @@ export function ShippingStep() {
               },
             ]}
           >
-            <Input
-              addonBefore={
-                <Select defaultValue="503" style={{ width: 70 }}>
-                  <Select.Option value="503">503</Select.Option>
+            <Space.Compact style={{ width: "100%" }}>
+              <Form.Item
+                name="countryCode"
+                initialValue="+503"
+                noStyle
+              >
+                <Select style={{ width: 90 }}>
+                  <Select.Option value="+503">+503</Select.Option>
+                  <Select.Option value="+505">+505</Select.Option>
+                  <Select.Option value="+502">+502</Select.Option>
+                  <Select.Option value="+506">+506</Select.Option>
+                  <Select.Option value="+507">+507</Select.Option>
+                  <Select.Option value="+1">+1</Select.Option>
                 </Select>
-              }
-              placeholder="7777 7777"
-            />
+              </Form.Item>
+              <Input style={{ width: "calc(100% - 90px)" }} placeholder="7777 7777" />
+            </Space.Compact>
           </Form.Item>
         </Col>
       </Row>
