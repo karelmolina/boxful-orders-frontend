@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Button, Table, Input, Typography, Spin } from "antd";
+import { useState, useEffect, useCallback } from "react";
+import { Button, Table, Input, Typography, Spin, App } from "antd";
 import {
   SearchOutlined,
   DownloadOutlined,
@@ -166,6 +166,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const { message } = App.useApp();
 
   useEffect(() => {
     let cancelled = false;
@@ -202,6 +203,42 @@ export default function DashboardPage() {
   }, [router]);
 
   const tableData = mapOrdersToRows(orders);
+
+  const handleDownload = useCallback(async () => {
+    try {
+      const res = await fetch("/api/orders/download/csv", {
+        credentials: "include",
+      });
+
+      if (res.status === 401) {
+        router.push("/login");
+        return;
+      }
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(
+          data?.message || "Error al descargar las órdenes."
+        );
+      }
+
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "ordenes.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+
+      message.success("Descarga completada");
+    } catch (err) {
+      message.error(
+        err instanceof Error ? err.message : "Error al descargar las órdenes."
+      );
+    }
+  }, [router, message]);
 
   return (
     <AppLayout title="Mis envíos">
@@ -244,6 +281,7 @@ export default function DashboardPage() {
             color: "#4E4C4C",
             fontWeight: 600,
           }}
+          onClick={handleDownload}
         >
           Descargar órdenes
         </Button>
