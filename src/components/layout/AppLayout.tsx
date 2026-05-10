@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Layout, Button, Typography } from "antd";
 import { PlusOutlined, HistoryOutlined } from "@ant-design/icons";
 import { useAuth } from "@/context/auth";
+import { SettlementBadge } from "./SettlementBadge";
 
 const { Sider, Header, Content } = Layout;
 const { Text } = Typography;
@@ -143,6 +144,7 @@ export function AppLayout({ title, children }: AppLayoutProps) {
             {title}
           </Text>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <SettlementBadge />
             <Text style={{ fontSize: 22, color: "#161734" }}>
               {isLoading ? "Cargando..." : (user?.name || user?.email || "Invitado")}
             </Text>

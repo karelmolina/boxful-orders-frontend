@@ -90,3 +90,13 @@ export interface OrderDetail extends OrderListItem {
   codAmount?: number;
   updatedAt?: string;
 }
+
+export interface SettlementTotalResponse {
+  totalOrders: number;
+  totalSettlement: number;
+  totalCollected: number;
+  totalShippingCosts: number;
+  totalCommissionCOD: number;
+  codOrdersCount: number;
+  nonCodOrdersCount: number;
+}
