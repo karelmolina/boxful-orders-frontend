@@ -10,12 +10,12 @@ import {
   Row,
   Col,
   Modal,
-  message,
-  Space,
+  App,
 } from "antd";
 import { LeftOutlined, ExclamationCircleFilled } from "@ant-design/icons";
 import type { Dayjs } from "dayjs";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/auth";
 
 interface RegistryFormValues {
   nombre: string;
@@ -23,6 +23,7 @@ interface RegistryFormValues {
   sexo: string;
   fechaNacimiento: Dayjs;
   correo: string;
+  countryCode: string;
   whatsapp: string;
   contrasena: string;
   repetirContrasena: string;
@@ -33,11 +34,21 @@ export default function RegistryPage() {
   const [loading, setLoading] = useState(false);
   const [form] = Form.useForm<RegistryFormValues>();
   const router = useRouter();
+  const { message } = App.useApp();
+  const { login } = useAuth();
 
   const showModal = () => {
-    setIsModalOpen(true);
+    form
+      .validateFields()
+      .then(() => {
+        setIsModalOpen(true);
+      })
+      .catch(() => {
+        message.error("Revisá los campos antes de continuar.");
+      });
   };
 
+  const countryCode = form.getFieldValue("countryCode") || "+503";
   const phoneNumber = form.getFieldValue("whatsapp") || "";
 
   const handleCancel = () => {
@@ -84,6 +95,7 @@ export default function RegistryPage() {
       }
 
       message.success("Registro exitoso");
+      login();
       setIsModalOpen(false);
       router.push("/dashboard");
     } catch {
@@ -95,40 +107,17 @@ export default function RegistryPage() {
   };
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: "40px 80px",
-          background: "#F8F9FA",
-        }}
-      >
-        <div style={{ width: "100%", maxWidth: 520 }}>
-          <div style={{ marginBottom: 44 }}>
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
-              }}
-            >
-              <LeftOutlined style={{ color: "#4E4C4C", fontSize: 14 }} />
-              <h1
-                style={{
-                  margin: 0,
-                  color: "#16163D",
-                  fontSize: 22,
-                  fontWeight: 700,
-                }}
-              >
+    <div className="flex min-h-screen">
+      <div className="flex-1 flex justify-center items-center px-20 py-10 bg-[#F8F9FA]">
+        <div className="w-full max-w-[520px]">
+          <div className="mb-11">
+            <div className="flex items-center gap-2 mb-3">
+              <LeftOutlined className="text-[#4E4C4C] text-sm" />
+              <h1 className="m-0 text-[#16163D] text-[22px] font-bold">
                 Cuéntanos de ti
               </h1>
             </div>
-            <p style={{ margin: 0, color: "#4E4C4C", fontSize: 16 }}>
+            <p className="m-0 text-[#4E4C4C] text-base">
               Completa la información de registro
             </p>
           </div>
@@ -139,7 +128,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Nombre"
                   name="nombre"
-                  style={{ marginBottom: 24 }}
+                  className="mb-6"
                 >
                   <Input placeholder="Digita tu nombre" size="large" />
                 </Form.Item>
@@ -148,7 +137,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Apellido"
                   name="apellido"
-                  style={{ marginBottom: 24 }}
+                  className="mb-6"
                 >
                   <Input placeholder="Digita tu apellido" size="large" />
                 </Form.Item>
@@ -160,7 +149,7 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Sexo"
                   name="sexo"
-                  style={{ marginBottom: 24 }}
+                  className="mb-6"
                 >
                   <Select
                     placeholder="Seleccionar"
@@ -177,12 +166,12 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Fecha de nacimiento"
                   name="fechaNacimiento"
-                  style={{ marginBottom: 24 }}
+                  className="mb-6"
                 >
                   <DatePicker
                     placeholder="Seleccionar"
                     size="large"
-                    style={{ width: "100%" }}
+                    className="w-full"
                   />
                 </Form.Item>
               </Col>
@@ -193,31 +182,53 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Correo electrónico"
                   name="correo"
-                  style={{ marginBottom: 24 }}
+                  rules={[
+                    { required: true, message: "Ingresá tu correo" },
+                    { type: "email", message: "Correo inválido" },
+                  ]}
+                  className="mb-6"
                 >
                   <Input placeholder="Digitar correo" size="large" />
                 </Form.Item>
               </Col>
               <Col span={12}>
-                <Form.Item
-                  label="Número de whatsapp"
-                  name="whatsapp"
-                  style={{ marginBottom: 24 }}
-                >
-                  <Space.Compact block>
-                    <Input
-                      style={{ width: "30%" }}
-                      defaultValue="+503"
-                      disabled
-                      size="large"
-                    />
-                    <Input
-                      style={{ width: "70%" }}
-                      placeholder="7777 7777"
-                      size="large"
-                    />
-                  </Space.Compact>
-                </Form.Item>
+                <Row gutter={9}>
+                  <Col span={9}>
+                    <Form.Item
+                      label="Código"
+                      name="countryCode"
+                      initialValue="+503"
+                      className="mb-6"
+                    >
+                      <Select
+                        size="large"
+                        className="w-full"
+                        options={[
+                          { value: "+503", label: "+503" },
+                          { value: "+505", label: "+505" },
+                          { value: "+502", label: "+502" },
+                          { value: "+506", label: "+506" },
+                          { value: "+507", label: "+507" },
+                          { value: "+1", label: "+1" },
+                        ]}
+                      />
+                    </Form.Item>
+                  </Col>
+                  <Col span={15}>
+                    <Form.Item
+                      label="Número telefónico"
+                      name="whatsapp"
+                      rules={[
+                        { required: true, message: "Ingresá tu número de whatsapp" },
+                        { pattern: /^\d+$/, message: "Solo números" },
+                        { min: 7, message: "Mínimo 7 dígitos" },
+                      ]}
+                      className="mb-6"
+                    >
+                      <Input placeholder="7777 7777" size="large" />
+                    </Form.Item>
+                  </Col>
+                </Row>
               </Col>
             </Row>
 
@@ -226,7 +237,11 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Contraseña"
                   name="contrasena"
-                  style={{ marginBottom: 24 }}
+                  rules={[
+                    { required: true, message: "Ingresá tu contraseña" },
+                    { min: 8, message: "La contraseña debe tener al menos 8 caracteres" },
+                  ]}
+                  className="mb-6"
                 >
                   <Input.Password
                     placeholder="Digitar contraseña"
@@ -238,7 +253,18 @@ export default function RegistryPage() {
                 <Form.Item
                   label="Repetir contraseña"
                   name="repetirContrasena"
-                  style={{ marginBottom: 24 }}
+                  rules={[
+                    { required: true, message: "Repetí tu contraseña" },
+                    ({ getFieldValue }) => ({
+                      validator(_, value) {
+                        if (!value || getFieldValue("contrasena") === value) {
+                          return Promise.resolve();
+                        }
+                        return Promise.reject(new Error("Las contraseñas no coinciden"));
+                      },
+                    }),
+                  ]}
+                  className="mb-6"
                 >
                   <Input.Password
                     placeholder="Digitar contraseña"
@@ -253,28 +279,14 @@ export default function RegistryPage() {
               size="large"
               onClick={showModal}
               loading={loading}
-              style={{
-                width: "100%",
-                height: 47,
-                fontSize: 16,
-                fontWeight: 600,
-                marginTop: 7,
-              }}
+              className="w-full h-[47px] text-base font-semibold mt-2"
             >
               Siguiente
             </Button>
           </Form>
 
           <p
-            style={{
-              margin: 0,
-              marginTop: 24,
-              color: "#4E4C4C",
-              fontSize: 16,
-              fontWeight: 700,
-              textAlign: "center",
-              cursor: "pointer",
-            }}
+            className="m-0 mt-6 text-[#4E4C4C] text-base font-bold text-center cursor-pointer"
             onClick={() => router.push("/login")}
           >
             ¿Ya tenés una cuenta? Iniciá sesión
@@ -282,12 +294,7 @@ export default function RegistryPage() {
         </div>
       </div>
 
-      <div
-        style={{
-          flex: 1,
-          background: "#EDEDED",
-        }}
-      />
+      <div className="flex-1 bg-[#EDEDED]" />
 
       <Modal
         title="Confirmar número de teléfono"
@@ -311,20 +318,13 @@ export default function RegistryPage() {
           </Button>,
         ]}
       >
-        <div style={{ textAlign: "center", padding: "24px 0" }}>
+        <div className="text-center py-6">
           <ExclamationCircleFilled
-            style={{ fontSize: 48, color: "#FFB745", marginBottom: 16 }}
+            className="text-5xl text-[#FFB745] mb-4"
           />
-          <p
-            style={{
-              margin: 0,
-              fontSize: 14,
-              fontWeight: 700,
-              color: "#4E4C4C",
-            }}
-          >
+          <p className="m-0 text-sm font-bold text-[#4E4C4C]">
             {phoneNumber
-              ? `Está seguro de que desea continuar con el número +503 ${phoneNumber}?`
+              ? `Está seguro de que desea continuar con el número ${countryCode} ${phoneNumber}?`
               : "Está seguro de que desea continuar?"}
           </p>
         </div>
